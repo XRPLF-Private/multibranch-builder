@@ -88,6 +88,22 @@ def test_compose_clean_and_resolved(upstream, tmp_path):
     assert "| XRPLF/xrpld | feat/clean |" in loaded.markdown()
 
 
+def test_manifest_load_without_tree_dir_uses_xrpld(tmp_path):
+    """A manifest written before `tree_dir` existed has no such key and loads as the xrpld tree."""
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"base": "XRPLF/xrpld@develop", "base_sha": "abc123"}), encoding="utf-8")
+    assert Manifest.load(path).tree_dir == "xrpld"
+
+
+def test_manifest_load_keeps_a_rippled_tree_dir(tmp_path):
+    """A manifest that names the old `rippled` tree directory keeps it."""
+    path = tmp_path / "manifest.json"
+    path.write_text(
+        json.dumps({"base": "XRPLF/xrpld@develop", "base_sha": "abc123", "tree_dir": "rippled"}), encoding="utf-8"
+    )
+    assert Manifest.load(path).tree_dir == "rippled"
+
+
 def test_compose_conflict_writes_manifest_then_raises(upstream, tmp_path):
     branches = [BranchEntry("XRPLF", "xrpld", "feat/conflict"),
                 BranchEntry("XRPLF", "xrpld", "feat/clean")]
